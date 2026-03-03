@@ -4,6 +4,7 @@ import { fileURLToPath } from 'url';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
+const projectRoot = path.join(__dirname, '..');
 
 class ContentDashboard {
   constructor() {
@@ -49,21 +50,33 @@ class ContentDashboard {
   }
 
   async getDashboardData() {
-    const fs = await import('fs-extra');
+    const fs = await import('fs/promises');
     
     try {
       // Load opportunities and generated content
-      const opportunities = await fs.readJSON('data/content-opportunities.json').catch(() => ({ 
-        opportunities: [],
-        lastUpdated: null,
-        totalScanned: 0
-      }));
+      let opportunities, generated;
       
-      const generated = await fs.readJSON('data/generated-content.json').catch(() => ({ 
-        content: [],
-        count: 0,
-        generated: null
-      }));
+      try {
+        const opportunitiesData = await fs.readFile(path.join(projectRoot, 'data/content-opportunities.json'), 'utf8');
+        opportunities = JSON.parse(opportunitiesData);
+      } catch (error) {
+        opportunities = { 
+          opportunities: [],
+          lastUpdated: null,
+          totalScanned: 0
+        };
+      }
+      
+      try {
+        const generatedData = await fs.readFile(path.join(projectRoot, 'data/generated-content.json'), 'utf8');
+        generated = JSON.parse(generatedData);
+      } catch (error) {
+        generated = { 
+          content: [],
+          count: 0,
+          generated: null
+        };
+      }
 
       // Calculate statistics
       const stats = {
