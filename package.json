@@ -3,6 +3,7 @@
   "version": "1.0.0",
   "description": "24/7 Digital Marketing Employee - Multi-Site Content Automation",
   "main": "src/index.js",
+  "type": "module",
   "scripts": {
     "start": "node src/index.js",
     "monitor": "node src/monitor.js",
