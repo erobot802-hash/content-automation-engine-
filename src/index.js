@@ -264,75 +264,11 @@ class MultiSiteContentEngine {
     logger.info('Email reporting not yet implemented');
   }
 
-  startDashboard() {
+  async startDashboard() {
     try {
-      const express = require('express');
-      const app = express();
-      
-      app.get('/dashboard', async (req, res) => {
-        const fs = await import('fs-extra');
-        
-        try {
-          const opportunities = await fs.readJSON('data/content-opportunities.json').catch(() => ({ opportunities: [] }));
-          const generated = await fs.readJSON('data/generated-content.json').catch(() => ({ content: [] }));
-          
-          const html = `
-            <html>
-              <head>
-                <title>Multi-Site Content Engine Dashboard</title>
-                <style>
-                  body { font-family: Arial, sans-serif; margin: 20px; }
-                  .card { border: 1px solid #ddd; padding: 20px; margin: 10px 0; border-radius: 8px; }
-                  .stat { display: inline-block; margin: 10px 20px; }
-                  .opportunity, .content { margin: 10px 0; padding: 10px; background: #f5f5f5; border-radius: 4px; }
-                  .priority-high { border-left: 4px solid #ff4444; }
-                  .priority-medium { border-left: 4px solid #ffaa44; }
-                  .priority-low { border-left: 4px solid #44ff44; }
-                </style>
-              </head>
-              <body>
-                <h1>🤖 Multi-Site Content Engine Dashboard</h1>
-                
-                <div class="card">
-                  <h2>📊 Statistics</h2>
-                  <div class="stat"><strong>Opportunities Found:</strong> ${opportunities.opportunities?.length || 0}</div>
-                  <div class="stat"><strong>Content Generated:</strong> ${generated.content?.length || 0}</div>
-                  <div class="stat"><strong>Last Updated:</strong> ${new Date().toLocaleString()}</div>
-                </div>
-                
-                <div class="card">
-                  <h2>🎯 Recent Opportunities</h2>
-                  ${opportunities.opportunities?.slice(0, 10).map(opp => `
-                    <div class="opportunity priority-${opp.priority}">
-                      <strong>[${opp.site.toUpperCase()}]</strong> ${opp.title}<br>
-                      <small>${opp.description} (${opp.priority} priority)</small>
-                    </div>
-                  `).join('') || '<p>No opportunities found</p>'}
-                </div>
-                
-                <div class="card">
-                  <h2>✍️ Generated Content</h2>
-                  ${generated.content?.slice(0, 10).map(item => `
-                    <div class="content">
-                      <strong>[${item.opportunity.site.toUpperCase()}]</strong> ${item.opportunity.title}<br>
-                      <small>Generated: ${new Date(item.generated).toLocaleString()}</small>
-                    </div>
-                  `).join('') || '<p>No content generated</p>'}
-                </div>
-              </body>
-            </html>
-          `;
-          
-          res.send(html);
-          
-        } catch (error) {
-          res.status(500).send('Dashboard error: ' + error.message);
-        }
-      });
-      
-      app.listen(3000, () => {
-        logger.info('📊 Dashboard available at http://localhost:3000/dashboard');
-      });
+      const { ContentDashboard } = await import('./dashboard.js');
+      this.dashboard = new ContentDashboard();
+      await this.dashboard.start(process.env.PORT || 3000);
       
     } catch (error) {
       logger.warn('Dashboard not available:', error.message);

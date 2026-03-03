@@ -10,6 +10,7 @@
     "generate": "node src/generate.js", 
     "publish": "node src/publish.js",
     "dashboard": "node src/dashboard.js",
+    "demo-data": "node create-demo-data.js",
     "dev": "nodemon src/index.js",
     "test": "jest"
   },
